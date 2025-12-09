@@ -1,4 +1,4 @@
-# KCNI Scientific Workshop 2025: XNAT Container Service
+# KCNI Scientific Computing Workshop 2025: XNAT Container Service
 
 A hands-on guide to developing commands for the XNAT Container Service.
 
