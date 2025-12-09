@@ -1,0 +1,63 @@
+{
+  "name": "workshop-exercise-1",
+  "label": "Exercise 1: User stamp",
+  "description": "Create a workflow-id + filestamp log file in a session resource",
+  "version": "0.1.0",
+  "schema-version": "1.0",
+  "image": "alpine:3.19",
+  "type": "docker",
+  "override-entrypoint": true,
+  "command-line": "set -eu; export TZ=America/Toronto; workflow=${XNAT_WORKFLOW_ID:-unknown}; ts=$(date +%Y%m%dT%H%M%S%Z); fname=${workflow:-unknown}_${ts}.txt; mkdir -p /output; { echo workflow_id=$workflow; echo timestamp=$ts; echo user=${XNAT_USER:-}; } > /output/$fname",
+  "mounts": [
+    {
+      "name": "log-out",
+      "writable": true,
+      "path": "/output"
+    }
+  ],
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "log-file",
+      "description": "Workflow-id + filestamp text file",
+      "required": true,
+      "mount": "log-out",
+      "path": ".",
+      "glob": "*.txt"
+    }
+  ],
+  "xnat": [
+    {
+      "name": "exercise-1-session",
+      "label": "Exercise 1: session log",
+      "description": "Write username + filestamp to session resource PIPELINE_RUN_TEST_LOG",
+      "contexts": [
+        "xnat:imageSessionData"
+      ],
+      "external-inputs": [
+        {
+          "name": "session",
+          "description": "Target session",
+          "type": "Session",
+          "required": true,
+          "load-children": false
+        }
+      ],
+      "derived-inputs": [],
+      "output-handlers": [
+        {
+          "name": "pipeline-run-test-log",
+          "accepts-command-output": "log-file",
+          "as-a-child-of": "session",
+          "type": "Resource",
+          "label": "PIPELINE_RUN_TEST_LOG",
+          "tags": []
+        }
+      ]
+    }
+  ],
+  "container-labels": {},
+  "generic-resources": {},
+  "ulimits": {}
+}
+

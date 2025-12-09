@@ -1,0 +1,48 @@
+{
+  "descriptions": [
+    {
+      "datatype": "func",
+      "suffix": "bold",
+      "custom_entities": "task-rest_acq-interleavedIS",
+      "criteria": {
+        "SeriesDescription": "Axial EPI-FMRI (Interleaved I to S)"
+      },
+      "sidecar_changes": {
+        "TaskName": "rest"
+      }
+    },
+    {
+      "datatype": "func",
+      "suffix": "bold",
+      "custom_entities": "task-rest_acq-sequentialIS",
+      "criteria": {
+        "SeriesDescription": "Axial EPI-FMRI (Sequential I to S)"
+      },
+      "sidecar_changes": {
+        "TaskName": "rest"
+      }
+    },
+    {
+      "datatype": "func",
+      "suffix": "bold",
+      "custom_entities": "task-rest_acq-interleavedSI",
+      "criteria": {
+        "SeriesDescription": "Axial EPI-FMRI (Interleaved S to I)"
+      },
+      "sidecar_changes": {
+        "TaskName": "rest"
+      }
+    },
+    {
+      "datatype": "func",
+      "suffix": "bold",
+      "custom_entities": "task-rest_acq-sequentialSI",
+      "criteria": {
+        "SeriesDescription": "Axial EPI-FMRI (Sequential S to I)"
+      },
+      "sidecar_changes": {
+        "TaskName": "rest"
+      }
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "name": "exercise-2-dcm2bids",
+  "label": "Exercise 2: dcm2bids",
+  "description": "Run dcm2bids on a session to produce BIDS outputs (auto-load config from project resource)",
+  "version": "1.0.2",
+  "schema-version": "1.0",
+  "image": "xnatnip/dcm2bids-ws:3.2.0",
+  "type": "docker",
+  "override-entrypoint": true,
+  "command-line": "run_dcm2bids [SESRAW] -c /config/[CONF] -d /input/SCANS -o /output --clobber",
+  "mounts": [
+    {
+      "name": "dicom-in",
+      "writable": false,
+      "path": "/input"
+    },
+    {
+      "name": "bids-out",
+      "writable": true,
+      "path": "/output"
+    },
+    {
+      "name": "config",
+      "writable": false,
+      "path": "/config"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "session-raw",
+      "description": "Derived session label (do not edit)",
+      "type": "string",
+      "required": true,
+      "replacement-key": "[SESRAW]",
+      "user-settable": false
+    },
+    {
+      "name": "bids-config",
+      "description": "Config file name (auto-filled from project BIDS resource)",
+      "type": "string",
+      "required": true,
+      "replacement-key": "[CONF]",
+      "select-values": [],
+      "user-settable": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "bids-tree",
+      "description": "BIDS outputs from dcm2bids",
+      "required": true,
+      "mount": "bids-out",
+      "path": ".",
+      "glob": "**/*"
+    }
+  ],
+  "xnat": [
+    {
+      "name": "exercise-2-session",
+      "label": "Exercise 2: dcm2bids on session",
+      "description": "Convert MR session DICOM to BIDS and store in session resource",
+      "contexts": [
+        "xnat:mrSessionData"
+      ],
+      "external-inputs": [
+        {
+          "name": "session",
+          "description": "Input MR session",
+          "type": "Session",
+          "required": true,
+          "provides-files-for-command-mount": "dicom-in",
+          "load-children": true
+        }
+      ],
+      "derived-inputs": [
+        {
+          "name": "subject",
+          "type": "Subject",
+          "required": true,
+          "load-children": true,
+          "derived-from-wrapper-input": "session",
+          "multiple": false
+        },
+        {
+          "name": "project",
+          "type": "Project",
+          "required": true,
+          "load-children": true,
+          "derived-from-wrapper-input": "subject",
+          "multiple": false
+        },
+        {
+          "name": "proj-bids",
+          "type": "Resource",
+          "matcher": "@.label == 'BIDS'",
+          "required": true,
+          "provides-files-for-command-mount": "config",
+          "load-children": true,
+          "derived-from-wrapper-input": "project",
+          "multiple": false
+        },
+        {
+          "name": "bids-config-file",
+          "type": "File",
+          "matcher": "@.name == 'config.json'",
+          "required": true,
+          "load-children": true,
+          "derived-from-wrapper-input": "proj-bids",
+          "multiple": false
+        },
+        {
+          "name": "bids-config-filename",
+          "type": "string",
+          "required": true,
+          "provides-value-for-command-input": "bids-config",
+          "user-settable": false,
+          "load-children": true,
+          "derived-from-wrapper-input": "bids-config-file",
+          "derived-from-xnat-object-property": "name",
+          "multiple": false
+        },
+        {
+          "name": "session-label-derived",
+          "type": "string",
+          "required": true,
+          "provides-value-for-command-input": "session-raw",
+          "user-settable": false,
+          "load-children": true,
+          "derived-from-wrapper-input": "session",
+          "derived-from-xnat-object-property": "label",
+          "multiple": false
+        }
+      ],
+      "output-handlers": [
+        {
+          "name": "bids-resource",
+          "accepts-command-output": "bids-tree",
+          "as-a-child-of": "session",
+          "type": "Resource",
+          "label": "BIDS",
+          "tags": []
+        }
+      ]
+    }
+  ],
+  "container-labels": {},
+  "generic-resources": {},
+  "ulimits": {}
+}
+

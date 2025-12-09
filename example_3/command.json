@@ -1,0 +1,109 @@
+{
+  "name": "exercise-3-scan-nifti",
+  "label": "Exercise 3: Scan to NIfTI",
+  "description": "Convert a single scan from DICOM to NIfTI with metadata extraction and validation report",
+  "version": "1.0.9",
+  "schema-version": "1.0",
+  "image": "xnatnip/scan-nifti-ws:1.0.0",
+  "type": "docker",
+  "override-entrypoint": true,
+  "command-line": "python /usr/local/bin/convert_scan.py -i /input -o /output -l #scan-label#",
+  "mounts": [
+    {
+      "name": "dicom-in",
+      "writable": false,
+      "path": "/input"
+    },
+    {
+      "name": "nifti-out",
+      "writable": true,
+      "path": "/output"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "scan-label",
+      "description": "Scan label for output filename",
+      "type": "string",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "nifti-output",
+      "description": "NIfTI files, JSON sidecar, and conversion report",
+      "required": true,
+      "mount": "nifti-out",
+      "path": ".",
+      "glob": "**/*"
+    }
+  ],
+  "xnat": [
+    {
+      "name": "exercise-3-session",
+      "label": "Exercise 3: Convert scan to NIfTI",
+      "description": "Convert session scans from DICOM to NIfTI (one container per scan)",
+      "contexts": [
+        "xnat:mrSessionData"
+      ],
+      "external-inputs": [
+        {
+          "name": "session",
+          "description": "Input MR session",
+          "type": "Session",
+          "required": true,
+          "load-children": true
+        }
+      ],
+      "derived-inputs": [
+        {
+          "name": "scan",
+          "description": "Scans to convert",
+          "type": "Scan",
+          "matcher": "'DICOM' in @.resources[*].label",
+          "required": true,
+          "user-settable": true,
+          "load-children": true,
+          "derived-from-wrapper-input": "session",
+          "multiple": false
+        },
+        {
+          "name": "scan-dicom",
+          "description": "The DICOM resource on the scan",
+          "type": "Resource",
+          "matcher": "@.label == 'DICOM'",
+          "required": true,
+          "provides-files-for-command-mount": "dicom-in",
+          "load-children": true,
+          "derived-from-wrapper-input": "scan",
+          "multiple": false
+        },
+        {
+          "name": "scan-label-derived",
+          "description": "Scan ID for output filename",
+          "type": "string",
+          "required": true,
+          "provides-value-for-command-input": "scan-label",
+          "user-settable": false,
+          "load-children": false,
+          "derived-from-wrapper-input": "scan",
+          "derived-from-xnat-object-property": "id",
+          "multiple": false
+        }
+      ],
+      "output-handlers": [
+        {
+          "name": "nifti-resource",
+          "accepts-command-output": "nifti-output",
+          "as-a-child-of": "scan",
+          "type": "Resource",
+          "label": "NIFTI",
+          "tags": []
+        }
+      ]
+    }
+  ],
+  "container-labels": {},
+  "generic-resources": {},
+  "ulimits": {}
+}
